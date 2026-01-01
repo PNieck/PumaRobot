@@ -2,7 +2,7 @@
 
 #include "imgui_internal.h"
 
-#include "simulation/controllers/mainController.hpp"
+#include "simulation/views/visualizationManager.hpp"
 #include "simulation/views/optionsPanel.hpp"
 
 
@@ -53,8 +53,8 @@ void DockingSpace::Render() const
             const auto leftDownId = ImGui::DockBuilderSplitNode(dockSpaceId, ImGuiDir_Left, 0.5f, nullptr, &dockSpaceId);
 
             ImGui::DockBuilderDockWindow(OptionsPanel::WindowName(), rightDockId);
-            ImGui::DockBuilderDockWindow(MainController::RobotInterpolationVisualizationWindowName(), leftDownId);
-            ImGui::DockBuilderDockWindow(MainController::EffectorInterpolationVisualizationWindowName(), dockSpaceId);
+            ImGui::DockBuilderDockWindow(VisualizationManager::RobotInterpolationVisualizationWindowName(), leftDownId);
+            ImGui::DockBuilderDockWindow(VisualizationManager::EffectorInterpolationVisualizationWindowName(), dockSpaceId);
 
             ImGui::DockBuilderFinish(dockSpaceId);
         }

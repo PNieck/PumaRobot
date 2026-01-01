@@ -7,9 +7,7 @@
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
-#include "../views/dockingSpace.hpp"
-#include "../views/optionsPanel.hpp"
-#include "../views/visualization.hpp"
+#include "../views/view.hpp"
 
 
 class MainController {
@@ -39,19 +37,16 @@ public:
     void MouseMoved(int x, int y);
     void ScrollMoved(int offset);
 
-    static const char* RobotInterpolationVisualizationWindowName()
-        { return "Robot interpolation"; }
-
-    static const char* EffectorInterpolationVisualizationWindowName()
-        { return "Effector interpolation"; }
+    RobotParameters robotParams;
+    RobotState robotInterState;
+    RobotState effectorInterState;
 
 private:
     MouseState mouseState;
 
-    DockingSpace dockingSpace;
-    OptionsPanel optionsPanel;
-    Visualization visualizationRobotInterpolation;
-    Visualization visualizationEffectorInterpolation;
+    View view;
+
+
 
     bool simulationStarted = false;
 

@@ -15,4 +15,8 @@ public:
 
 private:
     MainController& controller;
+
+    void RenderRobotParams() const;
+
+    void RenderRobotState() const;
 };

@@ -24,8 +24,8 @@ vec4 grid(vec3 fragPos3D, float scale) {
     // z axis
     if(fragPos3D.x > -0.1 * minimumx && fragPos3D.x < 0.1 * minimumx)
         color.z = 1.0;
-    // x axis
 
+    // x axis
     if(fragPos3D.z > -0.1 * minimumz && fragPos3D.z < 0.1 * minimumz)
         color.x = 1.0;
 

@@ -4,26 +4,8 @@
 
 
 RenderObject::RenderObject():
-    color(1.f),             // white color
-    scale(1.f),
-    translation(0.f),
-    rotationMatrix(1.f)
+    color(1.f)          // white color
 {
-}
-
-
-glm::mat4 RenderObject::ModelMatrix() const
-{
-    auto result = translate(glm::mat4(1.f), translation);
-    result = glm::scale(result, scale);
-    return  result * rotationMatrix;
-}
-
-
-glm::mat4 RenderObject::InverseModelMatrix() const {
-    auto result = transpose(rotationMatrix);
-    result = glm::scale(result, glm::vec3(1.f/scale.x, 1.f/scale.y, 1.f/scale.z));
-    return translate(result, -translation);
 }
 
 
@@ -33,10 +15,11 @@ void RenderObject::UpdateMesh(const std::vector<float> &vertices, const std::vec
 }
 
 
-void RenderObject::Render(const PhongShader &shader) const {
+void RenderObject::Render(const glm::mat4 &model, const PhongShader &shader) const
+{
     shader.SetColor(color);
-    shader.SetModelMatrix(ModelMatrix());
-    shader.SetModelMatrixInverse(InverseModelMatrix());
+    shader.SetModelMatrix(model);
+    shader.SetModelMatrixInverse(glm::inverse(model));
 
     UseMesh();
 
