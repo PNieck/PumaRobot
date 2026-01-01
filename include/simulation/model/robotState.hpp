@@ -4,6 +4,6 @@
 
 
 struct RobotState {
-    float q2 = 0.2f;
+    float q2 = 1.f;
     std::array<float, 5> alphas {};
 };

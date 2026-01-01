@@ -10,7 +10,6 @@ Robot::Robot()
 
     std::tie(vertices, indices) = MeshLoader::LoadWithNormals("../../models/joint.obj");
     joint.UpdateMesh(vertices, indices);
-    joint.SetScale(0.5f);
 
     std::tie(vertices, indices) = MeshLoader::LoadWithNormals("../../models/arm.obj");
     arm.UpdateMesh(vertices, indices);
@@ -20,6 +19,7 @@ Robot::Robot()
 void Robot::Render(const RobotState &state, const RobotParameters& params, const PhongShader &shader)
 {
     static constexpr float armWidth = 0.4f;
+    constexpr auto joint_scale = glm::vec3(0.3f);
 
     // Robot base
     auto model = glm::mat4(1.0f);
@@ -36,12 +36,14 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
     model = glm::rotate(model, state.alphas[1], glm::vec3(1.0f, 0.0f, 0.0f));
     auto model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = state.q2;
+    joint.Render(glm::scale(model_tmp, joint_scale), shader);
     arm.Render(glm::scale(model_tmp, scale), shader);
 
     // l3
     model = glm::translate(model, glm::vec3(0.f, 0.f, state.q2));
     model = glm::rotate(model, state.alphas[2], glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = -params.l3;
+    joint.Render(glm::scale(model, joint_scale), shader);
     arm.Render(glm::scale(model, scale), shader);
 
     // l4
@@ -49,5 +51,6 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
     model = glm::rotate(model, state.alphas[3], glm::vec3(0.0f, 1.0f, 0.0f));
     model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = params.l4;
+    joint.Render(glm::scale(model_tmp, joint_scale), shader);
     arm.Render(glm::scale(model_tmp, scale), shader);
 }
