@@ -1,0 +1,53 @@
+#include "simulation/views/visualization/robot.hpp"
+
+#include "simulation/views/visualization/meshLoader.hpp"
+
+
+Robot::Robot()
+{
+    auto [vertices, indices] = MeshLoader::LoadWithNormals("../../models/arrow.obj");
+    arrow.UpdateMesh(vertices, indices);
+
+    std::tie(vertices, indices) = MeshLoader::LoadWithNormals("../../models/joint.obj");
+    joint.UpdateMesh(vertices, indices);
+    joint.SetScale(0.5f);
+
+    std::tie(vertices, indices) = MeshLoader::LoadWithNormals("../../models/arm.obj");
+    arm.UpdateMesh(vertices, indices);
+}
+
+
+void Robot::Render(const RobotState &state, const RobotParameters& params, const PhongShader &shader)
+{
+    static constexpr float armWidth = 0.4f;
+
+    // Robot base
+    auto model = glm::mat4(1.0f);
+    auto scale = glm::vec3(0.6f, 0.2f, 0.6f);
+    arm.Render(glm::scale(model, scale), shader);
+
+    // l1
+    model *= glm::rotate(model, state.alphas[0], glm::vec3(0.0f, 1.0f, 0.0f));
+    scale = glm::vec3(armWidth, params.l1, armWidth);
+    arm.Render(glm::scale(model, scale), shader);
+
+    // l2
+    model = glm::translate(model, glm::vec3(0.f, params.l1, 0.f));
+    model = glm::rotate(model, state.alphas[1], glm::vec3(1.0f, 0.0f, 0.0f));
+    auto model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+    scale.y = state.q2;
+    arm.Render(glm::scale(model_tmp, scale), shader);
+
+    // l3
+    model = glm::translate(model, glm::vec3(0.f, 0.f, state.q2));
+    model = glm::rotate(model, state.alphas[2], glm::vec3(1.0f, 0.0f, 0.0f));
+    scale.y = -params.l3;
+    arm.Render(glm::scale(model, scale), shader);
+
+    // l4
+    model = glm::translate(model, glm::vec3(0.f, -params.l3, 0.f));
+    model = glm::rotate(model, state.alphas[3], glm::vec3(0.0f, 1.0f, 0.0f));
+    model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
+    scale.y = params.l4;
+    arm.Render(glm::scale(model_tmp, scale), shader);
+}

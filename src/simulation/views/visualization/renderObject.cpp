@@ -15,14 +15,14 @@ RenderObject::RenderObject():
 glm::mat4 RenderObject::ModelMatrix() const
 {
     auto result = translate(glm::mat4(1.f), translation);
-    result = glm::scale(result, scale);
-    return  result * rotationMatrix;
+    result *= rotationMatrix;
+    return  glm::scale(result, scale);
 }
 
 
 glm::mat4 RenderObject::InverseModelMatrix() const {
-    auto result = transpose(rotationMatrix);
-    result = glm::scale(result, glm::vec3(1.f/scale.x, 1.f/scale.y, 1.f/scale.z));
+    auto result = glm::scale(glm::mat4(1.f), glm::vec3(1.f/scale.x, 1.f/scale.y, 1.f/scale.z));
+    result *= transpose(rotationMatrix);
     return translate(result, -translation);
 }
 
@@ -37,6 +37,18 @@ void RenderObject::Render(const PhongShader &shader) const {
     shader.SetColor(color);
     shader.SetModelMatrix(ModelMatrix());
     shader.SetModelMatrixInverse(InverseModelMatrix());
+
+    UseMesh();
+
+    glDrawElements(GL_TRIANGLES, mesh.GetElementsCnt(), GL_UNSIGNED_INT, nullptr);
+}
+
+
+void RenderObject::Render(const glm::mat4 &model, const PhongShader &shader) const
+{
+    shader.SetColor(color);
+    shader.SetModelMatrix(model);
+    shader.SetModelMatrixInverse(glm::inverse(model));
 
     UseMesh();
 

@@ -1,4 +1,4 @@
-# Movement interpolation
+# Puma robot movement interpolation
 
 ## Used libraries
  - [GLFW](https://www.glfw.org/) - creating and handling window

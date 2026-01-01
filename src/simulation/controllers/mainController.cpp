@@ -6,9 +6,7 @@
 
 
 MainController::MainController(GLFWwindow *window):
-    optionsPanel(*this),
-    visualizationRobotInterpolation(RobotInterpolationVisualizationWindowName(), 1280, 720),
-    visualizationEffectorInterpolation(EffectorInterpolationVisualizationWindowName(), 1280, 720)
+    view(*this)
 {
     const auto glsl_version = "#version 410";
     IMGUI_CHECKVERSION();
@@ -53,11 +51,7 @@ void MainController::Render()
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    dockingSpace.Render();
-    optionsPanel.Render();
-
-    visualizationEffectorInterpolation.Render();
-    visualizationRobotInterpolation.Render();
+    view.Render();
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
@@ -73,12 +67,7 @@ void MainController::MouseMoved(const int x, const int y)
 
     if (mouseState.IsButtonClicked(MouseButton::Middle)) {
         const auto offset = mouseState.TranslationGet();
-        visualizationRobotInterpolation.RotateCamera(
-            offset.x * 0.02f, offset.y * 0.02f
-        );
-
-        const auto camPos = visualizationRobotInterpolation.GetCameraPosition();
-        visualizationEffectorInterpolation.SetCameraPosition(camPos);
+        view.RotateCamera(offset.x * 0.02f, offset.y * 0.02f);
     }
 }
 
@@ -94,15 +83,14 @@ void MainController::ScrollMoved(const int offset)
         val = -1.0f / val;
     }
 
-    const auto camPos = visualizationRobotInterpolation.GetCameraPosition();
+    const auto camPos = view.GetCameraPosition();
 
     const auto newCamPos = camPos * val;
-    visualizationRobotInterpolation.SetCameraPosition(newCamPos);
-    visualizationEffectorInterpolation.SetCameraPosition(newCamPos);
+    view.SetCameraPosition(newCamPos);
 }
 
 
 bool MainController::WantToCaptureMouse() const
 {
-    return !(visualizationEffectorInterpolation.IsMouseOverWindow() || visualizationRobotInterpolation.IsMouseOverWindow());
+    return !view.MouseOverVisualization();
 }
