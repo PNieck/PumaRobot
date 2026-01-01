@@ -19,7 +19,8 @@ Robot::Robot()
 void Robot::Render(const RobotState &state, const RobotParameters& params, const PhongShader &shader)
 {
     static constexpr float armWidth = 0.4f;
-    constexpr auto joint_scale = glm::vec3(0.3f);
+    static constexpr auto joint_scale = glm::vec3(0.3f);
+    static constexpr auto arrow_scale = glm::vec3(0.4f);
 
     // Robot base
     auto model = glm::mat4(1.0f);
@@ -53,4 +54,14 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
     scale.y = params.l4;
     joint.Render(glm::scale(model_tmp, joint_scale), shader);
     arm.Render(glm::scale(model_tmp, scale), shader);
+
+    model = glm::translate(model, glm::vec3(0.f, 0.f, params.l4));
+    model = glm::rotate(model, state.alphas[4], glm::vec3(0.0f, 0.0f, 1.0f));
+    arrow.Render(glm::scale(model, arrow_scale), shader);
+
+    model_tmp = model * glm::eulerAngleX(glm::half_pi<float>());
+    arrow.Render(glm::scale(model_tmp, arrow_scale), shader);
+
+    model_tmp = model * glm::eulerAngleZ(glm::half_pi<float>());
+    arrow.Render(glm::scale(model_tmp, arrow_scale), shader);
 }
