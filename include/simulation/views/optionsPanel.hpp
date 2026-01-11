@@ -21,4 +21,6 @@ private:
     void RenderRobotState() const;
 
     void RenderStartFrame() const;
+
+    void RenderEndFrame() const;
 };

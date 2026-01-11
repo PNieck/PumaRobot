@@ -101,6 +101,11 @@ glm::vec3 MainController::GetStartOrientation() const
     return glm::eulerAngles(startFrame.orientation);
 }
 
+glm::vec3 MainController::GetEndOrientation() const
+{
+    return glm::eulerAngles(endFrame.orientation);
+}
+
 
 void MainController::SetStartPosition(const glm::vec3 &position) {
     startFrame.position = position;

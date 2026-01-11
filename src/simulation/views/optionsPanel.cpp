@@ -22,6 +22,7 @@ void OptionsPanel::Render() const {
     RenderRobotParams();
     RenderRobotState();
     RenderStartFrame();
+    RenderEndFrame();
 
     ImGui::PopItemWidth();
 
@@ -69,7 +70,7 @@ void OptionsPanel::RenderStartFrame() const
     coordinates[2] = Angle::FromRadians(eulerAngles.z).ToDegrees();
 
     ImGui::Text("Euler angles (XYZ)");
-    if (ImGui::DragFloat3("##StartEulerAngles", coordinates, 1.f)) {
+    if (ImGui::DragFloat3("##StartEulerAngles", coordinates, 0.1f)) {
         eulerAngles = glm::vec3(
             Angle::FromDegrees(coordinates[0]).ToRadians(),
             Angle::FromDegrees(coordinates[1]).ToRadians(),
@@ -77,5 +78,34 @@ void OptionsPanel::RenderStartFrame() const
         );
 
         controller.SetStartOrientation(eulerAngles);
+    }
+}
+
+void OptionsPanel::RenderEndFrame() const
+{
+    ImGui::SeparatorText("End frame");
+
+    static auto eulerAngles = glm::vec3(0.f, 0.f, 0.f);
+
+    const glm::vec3& startPos = controller.GetEndPosition();
+    float coordinates[4] = { startPos.x, startPos.y, startPos.z };
+
+    ImGui::Text("Position");
+    if (ImGui::DragFloat3("##EndPosition", coordinates, 0.01f))
+        controller.SetEndPosition(glm::vec3(coordinates[0], coordinates[1], coordinates[2]));
+
+    coordinates[0] = Angle::FromRadians(eulerAngles.x).ToDegrees();
+    coordinates[1] = Angle::FromRadians(eulerAngles.y).ToDegrees();
+    coordinates[2] = Angle::FromRadians(eulerAngles.z).ToDegrees();
+
+    ImGui::Text("Euler angles (XYZ)");
+    if (ImGui::DragFloat3("##EndEulerAngles", coordinates, 0.1f)) {
+        eulerAngles = glm::vec3(
+            Angle::FromDegrees(coordinates[0]).ToRadians(),
+            Angle::FromDegrees(coordinates[1]).ToRadians(),
+            Angle::FromDegrees(coordinates[2]).ToRadians()
+        );
+
+        controller.SetEndOrientation(eulerAngles);
     }
 }
