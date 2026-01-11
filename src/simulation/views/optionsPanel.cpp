@@ -79,6 +79,15 @@ void OptionsPanel::RenderStartFrame() const
 
         controller.SetStartOrientation(eulerAngles);
     }
+
+    const bool found = controller.InvertedKinematicsFound();
+
+    ImGui::Text("State found:");
+    ImGui::SameLine();
+    ImGui::TextColored(
+        found ? ImVec4(0,1,0,1) : ImVec4(1,0,0,1),
+        found ? "TRUE" : "FALSE"
+    );
 }
 
 void OptionsPanel::RenderEndFrame() const

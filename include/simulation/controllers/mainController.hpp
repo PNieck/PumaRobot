@@ -62,6 +62,10 @@ public:
     void SetEndOrientation(const glm::vec3& orientation)
         { endFrame.SetOrientation(orientation); }
 
+    [[nodiscard]]
+    bool InvertedKinematicsFound() const
+        { return inverseKinematicsFound; }
+
     RobotParameters robotParams;
     RobotState robotInterState;
     RobotState effectorInterState;
