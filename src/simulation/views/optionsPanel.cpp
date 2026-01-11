@@ -3,6 +3,7 @@
 #include <imgui.h>
 
 #include "simulation/controllers/mainController.hpp"
+#include "simulation/views/optionsPanel/angle.hpp"
 
 
 OptionsPanel::OptionsPanel(MainController &controller):
@@ -20,6 +21,7 @@ void OptionsPanel::Render() const {
 
     RenderRobotParams();
     RenderRobotState();
+    RenderStartFrame();
 
     ImGui::PopItemWidth();
 
@@ -41,10 +43,39 @@ void OptionsPanel::RenderRobotState() const
 {
     ImGui::SeparatorText("Robot state");
 
-    ImGui::DragFloat("a1", &controller.robotInterState.alphas[0], 0.01f);
-    ImGui::DragFloat("a2", &controller.robotInterState.alphas[1], 0.01f);
+    ImGui::DragFloat("a1", &controller.robotInterState.a1, 0.01f);
+    ImGui::DragFloat("a2", &controller.robotInterState.a2, 0.01f);
     ImGui::DragFloat("q2", &controller.robotInterState.q2, 0.01f);
-    ImGui::DragFloat("a3", &controller.robotInterState.alphas[2], 0.01f);
-    ImGui::DragFloat("a4", &controller.robotInterState.alphas[3], 0.01f);
-    ImGui::DragFloat("a5", &controller.robotInterState.alphas[4], 0.01f);
+    ImGui::DragFloat("a3", &controller.robotInterState.a3, 0.01f);
+    ImGui::DragFloat("a4", &controller.robotInterState.a4, 0.01f);
+    ImGui::DragFloat("a5", &controller.robotInterState.a5, 0.01f);
+}
+
+void OptionsPanel::RenderStartFrame() const
+{
+    ImGui::SeparatorText("Start frame");
+
+    static auto eulerAngles = glm::vec3(0.f, 0.f, 0.f);
+
+    const glm::vec3& startPos = controller.GetStartPosition();
+    float coordinates[4] = { startPos.x, startPos.y, startPos.z };
+
+    ImGui::Text("Position");
+    if (ImGui::DragFloat3("##StartPosition", coordinates, 0.01f))
+        controller.SetStartPosition(glm::vec3(coordinates[0], coordinates[1], coordinates[2]));
+
+    coordinates[0] = Angle::FromRadians(eulerAngles.x).ToDegrees();
+    coordinates[1] = Angle::FromRadians(eulerAngles.y).ToDegrees();
+    coordinates[2] = Angle::FromRadians(eulerAngles.z).ToDegrees();
+
+    ImGui::Text("Euler angles (XYZ)");
+    if (ImGui::DragFloat3("##StartEulerAngles", coordinates, 1.f)) {
+        eulerAngles = glm::vec3(
+            Angle::FromDegrees(coordinates[0]).ToRadians(),
+            Angle::FromDegrees(coordinates[1]).ToRadians(),
+            Angle::FromDegrees(coordinates[2]).ToRadians()
+        );
+
+        controller.SetStartOrientation(eulerAngles);
+    }
 }

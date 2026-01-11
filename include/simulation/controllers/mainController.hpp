@@ -1,13 +1,12 @@
 #pragma once
 
-#include <optional>
-
 #include "mouseState.hpp"
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
 #include "../views/view.hpp"
+#include "../model/frame.hpp"
 
 
 class MainController {
@@ -37,6 +36,16 @@ public:
     void MouseMoved(int x, int y);
     void ScrollMoved(int offset);
 
+    [[nodiscard]]
+    const glm::vec3& GetStartPosition() const
+        { return startFrame.position; }
+
+    [[nodiscard]]
+    glm::vec3 GetStartOrientation() const;
+
+    void SetStartPosition(const glm::vec3& position);
+    void SetStartOrientation(const glm::vec3& orientation);
+
     RobotParameters robotParams;
     RobotState robotInterState;
     RobotState effectorInterState;
@@ -46,9 +55,14 @@ private:
 
     View view;
 
+    Frame startFrame;
+    Frame endFrame;
 
+    bool inverseKinematicsFound = false;
 
     bool simulationStarted = false;
+
+    void UpdateRobotPosition();
 
     [[nodiscard]]
     bool WantToCaptureMouse() const;

@@ -29,14 +29,14 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
     arm.Render(glm::scale(model, scale), shader);
 
     // l1
-    model *= glm::rotate(model, state.alphas[0], glm::vec3(0.0f, 1.0f, 0.0f));
+    model *= glm::rotate(model, state.a1, glm::vec3(0.0f, 1.0f, 0.0f));
     scale = glm::vec3(armWidth, params.l1, armWidth);
     arm.SetColor(1.f, 1.f, 0.f);
     arm.Render(glm::scale(model, scale), shader);
 
     // l2
     model = glm::translate(model, glm::vec3(0.f, params.l1, 0.f));
-    model = glm::rotate(model, state.alphas[1], glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, state.a2, glm::vec3(1.0f, 0.0f, 0.0f));
     auto model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = state.q2;
     arm.SetColor(1.f, 0.5f, 0.f);
@@ -45,7 +45,7 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
 
     // l3
     model = glm::translate(model, glm::vec3(0.f, 0.f, state.q2));
-    model = glm::rotate(model, state.alphas[2], glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, state.a3, glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = -params.l3;
     joint.Render(glm::scale(model, joint_scale), shader);
     arm.SetColor(1.f, 1.f, 0.f);
@@ -53,14 +53,15 @@ void Robot::Render(const RobotState &state, const RobotParameters& params, const
 
     // l4
     model = glm::translate(model, glm::vec3(0.f, -params.l3, 0.f));
-    model = glm::rotate(model, state.alphas[3], glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::rotate(model, state.a4, glm::vec3(0.0f, 1.0f, 0.0f));
     model_tmp = glm::rotate(model, std::numbers::pi_v<float> / 2.f, glm::vec3(1.0f, 0.0f, 0.0f));
     scale.y = params.l4;
     joint.Render(glm::scale(model_tmp, joint_scale), shader);
     arm.Render(glm::scale(model_tmp, scale), shader);
 
+    // Frame
     model = glm::translate(model, glm::vec3(0.f, 0.f, params.l4));
-    model = glm::rotate(model, state.alphas[4], glm::vec3(0.0f, 0.0f, 1.0f));
+    model = glm::rotate(model, state.a5, glm::vec3(0.0f, 0.0f, 1.0f));
     arrow.SetColor(1.f, 0.f, 0.f);
     arrow.Render(glm::scale(model, arrow_scale), shader);
 

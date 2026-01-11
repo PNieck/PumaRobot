@@ -19,4 +19,6 @@ private:
     void RenderRobotParams() const;
 
     void RenderRobotState() const;
+
+    void RenderStartFrame() const;
 };
