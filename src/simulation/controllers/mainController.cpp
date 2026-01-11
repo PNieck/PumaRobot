@@ -4,9 +4,13 @@
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
+#include <simulation/model/inverse_kinematics.hpp>
+
 
 MainController::MainController(GLFWwindow *window):
-    view(*this)
+    view(*this),
+    startFrame(glm::vec3(5.0f), glm::vec3(0.0f)),
+    endFrame(glm::vec3(5.0f), glm::vec3(0.0f))
 {
     const auto glsl_version = "#version 410";
     IMGUI_CHECKVERSION();
@@ -22,6 +26,8 @@ MainController::MainController(GLFWwindow *window):
     ImGui_ImplGlfw_InstallEmscriptenCanvasResizeCallback("#canvas");
 #endif
     ImGui_ImplOpenGL3_Init(glsl_version);
+
+    UpdateRobotPosition();
 }
 
 
@@ -87,6 +93,36 @@ void MainController::ScrollMoved(const int offset)
 
     const auto newCamPos = camPos * val;
     view.SetCameraPosition(newCamPos);
+}
+
+
+glm::vec3 MainController::GetStartOrientation() const
+{
+    return glm::eulerAngles(startFrame.orientation);
+}
+
+
+void MainController::SetStartPosition(const glm::vec3 &position) {
+    startFrame.position = position;
+    UpdateRobotPosition();
+}
+
+void MainController::SetStartOrientation(const glm::vec3 &orientation)
+{
+    startFrame.SetOrientation(orientation);
+    UpdateRobotPosition();
+}
+
+
+void MainController::UpdateRobotPosition() {
+    auto robotState = RobotInverseKinematics(robotParams, startFrame);
+    if (!robotState.has_value())
+        inverseKinematicsFound = false;
+    else {
+        inverseKinematicsFound = true;
+        robotInterState = robotState.value();
+        effectorInterState = robotInterState;
+    }
 }
 
 

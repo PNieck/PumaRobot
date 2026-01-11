@@ -1,9 +1,11 @@
 #pragma once
 
-#include <array>
-
 
 struct RobotState {
     float q2 = 1.f;
-    std::array<float, 5> alphas {};
+    float a1;
+    float a2;
+    float a3;
+    float a4;
+    float a5;
 };
