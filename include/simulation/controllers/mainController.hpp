@@ -43,6 +43,10 @@ public:
     [[nodiscard]]
     glm::vec3 GetStartOrientation() const;
 
+    [[nodiscard]]
+    const Frame& GetEndFrame() const
+        { return endFrame; }
+
     void SetStartPosition(const glm::vec3& position);
     void SetStartOrientation(const glm::vec3& orientation);
 
