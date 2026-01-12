@@ -1,12 +1,17 @@
 #pragma once
 
 #include "mouseState.hpp"
+#include "animationController.hpp"
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
 #include "../views/view.hpp"
+
 #include "../model/frame.hpp"
+#include "../model/positionInterpolator.hpp"
+#include "../model/quaternionInterpolator.hpp"
+#include "../model/robotStateInterpolator.hpp"
 
 
 class MainController {
@@ -19,11 +24,11 @@ public:
     void StartSimulation();
 
     void StopSimulation()
-        { simulationStarted = false; }
+        { animationController.EndAnimation(); }
 
     [[nodiscard]]
     bool SimulationIsRunning() const
-        { return simulationStarted; }
+        { return animationController.AnimationStarted(); }
 
     void Render();
 
@@ -51,6 +56,10 @@ public:
     glm::vec3 GetEndOrientation() const;
 
     [[nodiscard]]
+    const Frame& GetStartFrame() const
+        { return startFrame; }
+
+    [[nodiscard]]
     const Frame& GetEndFrame() const
         { return endFrame; }
 
@@ -75,12 +84,16 @@ private:
 
     View view;
 
+    AnimationController animationController;
+    PositionInterpolator positionInterpolator;
+    QuaternionInterpolator quaternionInterpolator;
+    RobotStateInterpolator robotStateInterpolator;
+
     Frame startFrame;
+    Frame actFrame;
     Frame endFrame;
 
     bool inverseKinematicsFound = false;
-
-    bool simulationStarted = false;
 
     void UpdateRobotPosition();
 

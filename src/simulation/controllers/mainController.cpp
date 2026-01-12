@@ -4,12 +4,13 @@
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
-#include <simulation/model/inverse_kinematics.hpp>
+#include <simulation/model/inverseKinematics.hpp>
 
 
 MainController::MainController(GLFWwindow *window):
     view(*this),
     startFrame(glm::vec3(5.0f), glm::vec3(0.0f)),
+    actFrame(glm::vec3(5.0f), glm::vec3(0.0f)),
     endFrame(glm::vec3(5.0f), glm::vec3(0.0f))
 {
     const auto glsl_version = "#version 410";
@@ -41,12 +42,39 @@ MainController::~MainController()
 
 void MainController::Update()
 {
+    animationController.Update();
 
+    if (SimulationIsRunning()) {
+        const float t = animationController.GetT();
+
+        actFrame.position = positionInterpolator.Interpolate(t);
+        actFrame.orientation = quaternionInterpolator.InterpolateSpherically(t);
+
+        auto robotState = RobotInverseKinematics(robotParams, actFrame);
+        if (robotState.has_value())
+            effectorInterState = robotState.value();
+
+        robotInterState = robotStateInterpolator.Interpolate(t);
+    }
 }
 
 
 void MainController::StartSimulation() {
-    simulationStarted = true;
+    const auto startRobotState = RobotInverseKinematics(robotParams, startFrame);
+    const auto endRobotState = RobotInverseKinematics(robotParams, endFrame);
+    if (!startRobotState.has_value() || !endRobotState.has_value())
+        return;
+
+    animationController.StartAnimation();
+
+    positionInterpolator.SetStartPosition(startFrame.position);
+    positionInterpolator.SetEndPosition(endFrame.position);
+
+    quaternionInterpolator.SetStartQuaternion(startFrame.orientation);
+    quaternionInterpolator.SetEndQuaternion(endFrame.orientation);
+
+    robotStateInterpolator.startState = startRobotState.value();
+    robotStateInterpolator.endState = endRobotState.value();
 }
 
 
@@ -109,12 +137,14 @@ glm::vec3 MainController::GetEndOrientation() const
 
 void MainController::SetStartPosition(const glm::vec3 &position) {
     startFrame.position = position;
+    actFrame.position = position;
     UpdateRobotPosition();
 }
 
 void MainController::SetStartOrientation(const glm::vec3 &orientation)
 {
     startFrame.SetOrientation(orientation);
+    actFrame.SetOrientation(orientation);
     UpdateRobotPosition();
 }
 

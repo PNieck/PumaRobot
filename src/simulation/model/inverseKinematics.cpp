@@ -1,4 +1,4 @@
-#include <simulation/model/inverse_kinematics.hpp>
+#include <simulation/model/inverseKinematics.hpp>
 
 #include <numbers>
 
@@ -46,8 +46,8 @@ struct RobotStateInDevelopment {
 
 bool CalculateA1(RobotStateInDevelopment& state, const Target& target, const RobotParameters& params)
 {
-    float numerator = target.p[1] - params.l4 * target.x[1];
-    float denominator = target.p[0] - params.l4 * target.x[0];
+    float numerator = target.p[0] - params.l4 * target.z[0];
+    float denominator = target.p[2] - params.l4 * target.z[2];
 
     if (denominator == 0.f && numerator != 0.f)
         return false;
@@ -67,7 +67,7 @@ bool CalculateA4(RobotStateInDevelopment& state, const Target& target, const Rob
     float c1 = std::cos(state.a1.value());
     float s1 = std::sin(state.a1.value());
 
-    float v = c1 * target.x[1] - s1 * target.x[0];
+    float v = c1 * target.z[0] - s1 * target.z[2];
 
     if (v < -1.f || v > 1.f)
         return false;
@@ -77,9 +77,6 @@ bool CalculateA4(RobotStateInDevelopment& state, const Target& target, const Rob
 }
 
 
-#include <iostream>
-
-
 bool CalculateA5(RobotStateInDevelopment& state, const Target& target, const RobotParameters& params)
 {
     float s1 = std::sin(state.a1.value());
@@ -87,10 +84,10 @@ bool CalculateA5(RobotStateInDevelopment& state, const Target& target, const Rob
 
     float c4 = std::cos(state.a4.value());
 
-    float s5_numerator = s1 * target.z[0] - c1 * target.z[1];
+    float s5_numerator = s1 * target.y[2] - c1 * target.y[0];
     float s5_denominator = c4;
 
-    float c5_numerator = c1 * target.y[1] - s1 * target.y[0];
+    float c5_numerator = c1 * target.x[0] - s1 * target.x[2];
     float c5_denominator = c4;
 
     if (s5_denominator == 0.f && s5_numerator != 0.f)
@@ -130,8 +127,8 @@ bool CalculateA2(RobotStateInDevelopment& state, const Target& target, const Rob
     float c4 = std::cos(state.a4.value());
     float s4 = std::sin(state.a4.value());
 
-    float numerator = -(c1 * c4 * (target.p[2] - params.l4 * target.x[2] - params.l1) + params.l3*(target.x[0] + s1*s4));
-    float denominator = c4 * (target.p[0] - params.l4 * target.x[0]) - c1*params.l3*target.x[2];
+    float numerator = -(c1 * c4 * (target.p[1] - params.l4 * target.z[1] - params.l1) + params.l3*(target.z[2] + s1*s4));
+    float denominator = c4 * (target.p[2] - params.l4 * target.z[2]) - c1*params.l3*target.z[1];
 
     if (numerator == 0.f && denominator == 0.f) {
         state.a2 = 0.f;
@@ -154,10 +151,10 @@ bool CalculateA3(RobotStateInDevelopment& state, const Target& target, const Rob
     float c4 = std::cos(state.a4.value());
     float s4 = std::sin(state.a4.value());
 
-    float s3_numerator = -target.x[2];
+    float s3_numerator = -target.z[1];
     float s3_denominator = c4;
 
-    float c3_numerator = target.x[0] + s1 * s4;
+    float c3_numerator = target.z[2] + s1 * s4;
     float c3_denominator = c1*c4;
 
     if (s3_denominator == 0.f && s3_numerator != 0.f)
@@ -195,7 +192,7 @@ bool CalculateQ2(RobotStateInDevelopment& state, const Target& target, const Rob
     float c2 = std::cos(state.a2.value());
     float c4 = std::cos(state.a4.value());
 
-    float numerator = c4 * (target.p[0] - params.l4 * target.x[0]) - c1 * params.l3 * target.x[2];
+    float numerator = c4 * (target.p[2] - params.l4 * target.z[2]) - c1 * params.l3 * target.z[1];
     float denominator = c1 * c2 * c4;
 
     if (denominator == 0.f && numerator != 0.f)

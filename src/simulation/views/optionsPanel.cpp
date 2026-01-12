@@ -19,6 +19,7 @@ void OptionsPanel::Render() const {
 
     ImGui::PushItemWidth(-FLT_MIN);
 
+    RenderStartStopButton(simRuns);
     RenderRobotParams();
     RenderRobotState();
     RenderStartFrame();
@@ -29,6 +30,25 @@ void OptionsPanel::Render() const {
     ImGui::End();
 }
 
+
+void OptionsPanel::RenderStartStopButton(const bool simRuns) const
+{
+    ImGui::SeparatorText("Simulation");
+
+    ImGui::BeginDisabled(simRuns);
+    if (ImGui::Button("Start")) {
+        controller.StartSimulation();
+    }
+    ImGui::EndDisabled();
+
+    ImGui::SameLine();
+
+    ImGui::BeginDisabled(!simRuns);
+    if (ImGui::Button("Stop")) {
+        controller.StopSimulation();
+    }
+    ImGui::EndDisabled();
+}
 
 void OptionsPanel::RenderRobotParams() const
 {
@@ -44,12 +64,12 @@ void OptionsPanel::RenderRobotState() const
 {
     ImGui::SeparatorText("Robot state");
 
-    ImGui::DragFloat("a1", &controller.robotInterState.a1, 0.01f);
-    ImGui::DragFloat("a2", &controller.robotInterState.a2, 0.01f);
-    ImGui::DragFloat("q2", &controller.robotInterState.q2, 0.01f);
-    ImGui::DragFloat("a3", &controller.robotInterState.a3, 0.01f);
-    ImGui::DragFloat("a4", &controller.robotInterState.a4, 0.01f);
-    ImGui::DragFloat("a5", &controller.robotInterState.a5, 0.01f);
+    ImGui::DragFloat("a1", &controller.effectorInterState.a1, 0.01f);
+    ImGui::DragFloat("a2", &controller.effectorInterState.a2, 0.01f);
+    ImGui::DragFloat("q2", &controller.effectorInterState.q2, 0.01f);
+    ImGui::DragFloat("a3", &controller.effectorInterState.a3, 0.01f);
+    ImGui::DragFloat("a4", &controller.effectorInterState.a4, 0.01f);
+    ImGui::DragFloat("a5", &controller.effectorInterState.a5, 0.01f);
 }
 
 void OptionsPanel::RenderStartFrame() const

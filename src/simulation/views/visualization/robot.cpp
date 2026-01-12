@@ -69,7 +69,7 @@ void Robot::RenderFrame(const Frame &frame, const PhongShader &shader)
 {
     auto model = glm::mat4(1.0f);
     model = glm::translate(model, frame.position);
-    model *= glm::toMat4(frame.orientation);
+    model = model * glm::toMat4(frame.orientation);
 
     RenderFrame(model, shader);
 }
@@ -84,7 +84,7 @@ void Robot::RenderFrame(const glm::mat4 &modelMtx, const PhongShader &shader)
     arrow.SetColor(0.f, 1.f, 0.f);
     arrow.Render(glm::scale(model_tmp, arrowScale), shader);
 
-    model_tmp = modelMtx * glm::eulerAngleZ(glm::half_pi<float>());
+    model_tmp = modelMtx * glm::eulerAngleZ(-glm::half_pi<float>());
     arrow.SetColor(0.f, 0.f, 1.f);
     arrow.Render(glm::scale(model_tmp, arrowScale), shader);
 }

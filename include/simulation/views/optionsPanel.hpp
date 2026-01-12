@@ -16,11 +16,9 @@ public:
 private:
     MainController& controller;
 
+    void RenderStartStopButton(bool simRuns) const;
     void RenderRobotParams() const;
-
     void RenderRobotState() const;
-
     void RenderStartFrame() const;
-
     void RenderEndFrame() const;
 };

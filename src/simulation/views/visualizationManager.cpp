@@ -37,16 +37,18 @@ void VisualizationManager::Render()
 
     robotInterpolation.SetAsDrawTarget();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    robot.Render(controller.effectorInterState, robotParams, phongShader);
+    robot.Render(controller.robotInterState, robotParams, phongShader);
     robot.RenderFrame(controller.GetEndFrame(), phongShader);
+    robot.RenderFrame(controller.GetStartFrame(), phongShader);
     grid.Render(view, projection, camParams.nearPlane, camParams.farPlane);
 
     phongShader.Use();
 
     effectorInterpolation.SetAsDrawTarget();
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    robot.Render(controller.robotInterState, robotParams, phongShader);
+    robot.Render(controller.effectorInterState, robotParams, phongShader);
     robot.RenderFrame(controller.GetEndFrame(), phongShader);
+    robot.RenderFrame(controller.GetStartFrame(), phongShader);
     grid.Render(view, projection, camParams.nearPlane, camParams.farPlane);
 
     Visualization::ResetDrawTarget();
