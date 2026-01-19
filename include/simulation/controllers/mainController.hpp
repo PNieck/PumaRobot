@@ -78,6 +78,7 @@ public:
     RobotParameters robotParams;
     RobotState robotInterState;
     RobotState effectorInterState;
+    RobotState prevEffectorInterState;
 
 private:
     MouseState mouseState;

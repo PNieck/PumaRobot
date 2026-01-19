@@ -8,3 +8,5 @@
 
 
 std::optional<RobotState> RobotInverseKinematics(const RobotParameters& params, const Frame& target);
+
+std::optional<RobotState> RobotInverseKinematics(const RobotParameters& params, const Frame& targetFrame, const RobotState& prevState);

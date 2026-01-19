@@ -50,9 +50,12 @@ void MainController::Update()
         actFrame.position = positionInterpolator.Interpolate(t);
         actFrame.orientation = quaternionInterpolator.InterpolateSpherically(t);
 
-        auto robotState = RobotInverseKinematics(robotParams, actFrame);
-        if (robotState.has_value())
+        auto robotState = RobotInverseKinematics(robotParams, actFrame, prevEffectorInterState);
+        if (robotState.has_value()) {
+            prevEffectorInterState = effectorInterState;
             effectorInterState = robotState.value();
+        }
+
 
         robotInterState = robotStateInterpolator.Interpolate(t);
     }
@@ -75,6 +78,8 @@ void MainController::StartSimulation() {
 
     robotStateInterpolator.startState = startRobotState.value();
     robotStateInterpolator.endState = endRobotState.value();
+
+    prevEffectorInterState = startRobotState.value();
 }
 
 
